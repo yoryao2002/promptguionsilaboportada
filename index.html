@@ -736,6 +736,15 @@ body.nav-hidden .app { grid-template-columns: minmax(0, 1fr); }
     </header>
 
     <main class="content">
+
+<nav class="tabs-main" role="tablist" style="position:sticky;top:0;z-index:20;background:var(--bg);padding:10px 0">
+<button class="tab-main active" data-main="prompts" type="button">1 · Generador de Prompts</button>
+<button class="tab-main" data-main="guion" type="button">2 · Guión metodológico</button>
+<button class="tab-main" data-main="silabo" type="button">3 · Sílabo</button>
+<button class="tab-main" data-main="portadas" type="button">4 · Portadas</button>
+</nav>
+<script>window.SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx1pWAYTMSvIkIcegZHKRNoU5ZInh8lLMp3xPl-Ora8z5_2DHfrptMhteWkA1C6_t7D-A/exec";</script>
+
       <details class="quick">
         <summary><svg class="icon"><use href="#i-bolt"/></svg> Carga rápida <span class="quick-hint">pega los datos y se reparten solos</span><svg class="icon chev"><use href="#i-chev"/></svg></summary>
         <div class="quick-body">
@@ -789,6 +798,17 @@ body.nav-hidden .app { grid-template-columns: minmax(0, 1fr); }
           <div class="step">2</div>
           <div><h2>Carta descriptiva</h2><p>Competencias, sub-competencias, indicadores, contenidos y bibliografía.</p></div>
           <span class="pill-status" data-pill="carta">Pendiente</span>
+        </div>
+        <div class="drive-box" style="border:1.5px solid #e8963c;background:#fdf0df;border-radius:13px;padding:14px;margin-bottom:12px">
+          <strong style="font-size:1rem">📂 Buscar carta en Drive (carpeta de .md)</strong>
+          <p style="color:var(--ink-2);font-size:.9rem;margin:4px 0 10px">Escribe el nombre de la clase o el código. Ej: <b>Lectoescritura</b>, <b>Español</b>. Haz clic en la carta y se carga sola abajo.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <input id="driveSearch" placeholder="Ej: Lectoescritura…" style="flex:1;min-width:200px;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)">
+            <button id="btnDriveSearch" type="button" class="btn btn-primary">🔍 Buscar en Drive</button>
+            <button id="btnDriveList" type="button" class="btn btn-outline">Ver todas</button>
+          </div>
+          <div id="driveStatus" style="font-size:.88rem;color:var(--muted);margin-top:8px">✅ Conectado. Escribe y busca.</div>
+          <div id="driveResults" class="drive-results"></div>
         </div>
         <div class="field">
           <textarea id="cartaTexto" class="tall" data-bind="carta" data-drop="carta" placeholder="Pega aquí la carta descriptiva completa. La IA la copiará íntegra en la sección II del guion."></textarea>
@@ -2788,6 +2808,50 @@ PCFET0NUWVBFIGh0bWw+CjxodG1sIGxhbmc9ImVzIj4KPGhlYWQ+CjxtZXRhIGNoYXJzZXQ9InV0Zi04
 })();
 </script>
 
+
+<script>
+(function(){
+  function showMain(k){
+    document.querySelectorAll('.tab-main').forEach(b=>b.classList.toggle('active',b.dataset.main===k));
+    var secs={prompts:['sec-datos','sec-carta','sec-modelo','sec-temario','sec-sesiones','sec-evaluacion','sec-extras','sec-resultado'],guion:['sec-pdf'],silabo:['sec-pdf'],portadas:['sec-portadas']};
+    document.querySelectorAll('section[id]').forEach(s=>{ s.style.display = (k==='prompts') ? '' : (secs[k].includes(s.id) ? '' : 'none'); });
+    var q=document.querySelector('.quick'); if(q) q.style.display=(k==='prompts')?'':'none';
+    if(k!=='prompts'){ var tg=document.getElementById(k==='portadas'?'sec-portadas':'sec-pdf'); if(tg) tg.scrollIntoView({behavior:'smooth',block:'start'}); }
+  }
+  document.querySelectorAll('.tab-main').forEach(b=>b.addEventListener('click',()=>showMain(b.dataset.main)));
+  var sec=document.getElementById('sec-pdf');
+  if(sec && !document.getElementById('guionTexto')){
+    var d=document.createElement('div');
+    d.innerHTML='<h3 style="margin-bottom:8px">📋 Guión metodológico — pega aquí lo que te creó la IA</h3><textarea id="guionTexto" rows="10" style="width:100%;padding:12px;border-radius:10px;border:1px solid var(--line)" placeholder="Pega el guión completo…"></textarea><h3 style="margin:16px 0 8px">📋 Sílabo — pega aquí lo que te creó la IA</h3><textarea id="silaboTexto" rows="10" style="width:100%;padding:12px;border-radius:10px;border:1px solid var(--line)" placeholder="Pega el sílabo completo…"></textarea><p style="font-size:.88rem;color:var(--muted)">Las Portadas toman datos del formulario + carta + guión + sílabo. Todo lo que pegues aquí queda guardado en este navegador.</p>';
+    sec.prepend(d);
+  }
+  ['guionTexto','silaboTexto','cartaTexto'].forEach(function(id){ var el=document.getElementById(id); if(el){ try{ var v=localStorage.getItem('mp-'+id); if(v && !el.value) el.value=v; el.addEventListener('input',function(){ try{localStorage.setItem('mp-'+id,el.value)}catch(e){} }); }catch(e){} }});
+  async function driveCall(action,extra){
+    document.getElementById('driveStatus').textContent='Buscando en Drive…';
+    try{ var r=await fetch(window.SCRIPT_URL+'?action='+action+'&q='+encodeURIComponent(extra||'')); return await r.json(); }
+    catch(e){ document.getElementById('driveStatus').textContent='Error de conexión. Revisa que la Web App esté en “Cualquier persona”.'; return null; }
+  }
+  async function renderList(q){
+    var j=await driveCall(q?'search':'list',q||''); if(!j) return;
+    var box=document.getElementById('driveResults'); box.innerHTML='';
+    if(!j.files||!j.files.length){ document.getElementById('driveStatus').textContent='No se encontró ninguna carta con ese nombre/código.'; return; }
+    document.getElementById('driveStatus').textContent='Se encontraron '+j.files.length+' carta(s). Haz clic en una para cargarla.';
+    j.files.forEach(function(f){
+      var b=document.createElement('button'); b.className='drive-item'; b.type='button';
+      b.innerHTML='<strong>'+f.name+'</strong><br><small>'+(f.modified||'')+'</small>';
+      b.addEventListener('click',async function(){
+        document.getElementById('driveStatus').textContent='Cargando '+f.name+'…';
+        var d=await driveCall('get',''+f.id);
+        if(d&&d.text){ var ta=document.getElementById('cartaTexto'); ta.value=d.text; ta.dispatchEvent(new Event('input',{bubbles:true})); try{localStorage.setItem('mp-cartaTexto',d.text)}catch(e){} document.getElementById('driveStatus').textContent='✅ Carta cargada: '+f.name; }
+      });
+      box.appendChild(b);
+    });
+  }
+  var bs=document.getElementById('btnDriveSearch'); if(bs) bs.addEventListener('click',function(){ renderList(document.getElementById('driveSearch').value.trim()); });
+  var bl=document.getElementById('btnDriveList'); if(bl) bl.addEventListener('click',function(){ renderList(''); });
+  var inp=document.getElementById('driveSearch'); if(inp) inp.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); renderList(e.target.value.trim()); }});
+})();
+</script>
 </body>
 </html>
 <script async src="/.netlify/scripts/hud?variant=public" data-nf-variant="public" data-netlify-site-id="fe9b3cef-2560-4d91-a676-c971c13ee960" data-app-host="app.netlify.com" data-account-tier="free"></script>
