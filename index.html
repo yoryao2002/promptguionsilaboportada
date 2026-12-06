@@ -631,10 +631,13 @@ body.nav-hidden .app { grid-template-columns: minmax(0, 1fr); }
 .drive-item{border:1px solid var(--line-2);border-radius:10px;padding:10px 12px;cursor:pointer;text-align:left;background:var(--surface-2)}
 .drive-item:hover{outline:2px solid var(--accent)}
 .drive-item small{color:var(--muted)}
-/* --- NUEVO: pestañas + buscador Drive + guion/silabo separados --- */
+/* --- FINAL: pestañas de herramientas + botones en sidebar --- */
 .tabs-main{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
 .tab-main{border:1px solid var(--line);background:var(--surface);padding:11px 16px;border-radius:999px;font-weight:700;cursor:pointer}
 .tab-main.active{background:var(--brand);color:#fff;border-color:var(--brand)}
+.nav-group-label{font-size:.75rem;font-weight:800;letter-spacing:.08em;color:var(--muted);padding:14px 10px 6px;text-transform:uppercase}
+.nav-item.tool{border:1.5px solid var(--brand)}
+.nav-item.tool.active{background:var(--brand);color:#fff}
 .drive-box{border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:14px;margin-bottom:16px}
 .drive-results{max-height:260px;overflow:auto;margin-top:10px;display:grid;gap:8px}
 .drive-item{border:1px solid var(--line-2);border-radius:10px;padding:10px 12px;cursor:pointer;text-align:left;background:var(--surface-2)}
@@ -716,6 +719,12 @@ body.nav-hidden .app { grid-template-columns: minmax(0, 1fr); }
       <button type="button" class="nav-item" data-target="sec-portadas"><span class="nav-num">10</span><svg class="icon"><use href="#i-image"/></svg>Portadas<span class="nav-dot"></span></button>
     </nav>
 
+
+      <div class="nav-group-label">Herramientas</div>
+      <button type="button" class="nav-item tool active" data-main="prompts"><span class="nav-num">1</span><svg class="icon"><use href="#i-terminal"/></svg>Generador de Prompts<span class="nav-dot"></span></button>
+      <button type="button" class="nav-item tool" data-main="guion"><span class="nav-num">2</span><svg class="icon"><use href="#i-file"/></svg>Guión metodológico<span class="nav-dot"></span></button>
+      <button type="button" class="nav-item tool" data-main="silabo"><span class="nav-num">3</span><svg class="icon"><use href="#i-layers"/></svg>Sílabo<span class="nav-dot"></span></button>
+      <button type="button" class="nav-item tool" data-main="portadas"><span class="nav-num">4</span><svg class="icon"><use href="#i-image"/></svg>Portadas<span class="nav-dot"></span></button>
     <div class="sidebar-foot">
       <div class="privacy"><svg class="icon"><use href="#i-shield"/></svg><span>Todo se ejecuta en tu navegador. Tu borrador se guarda solo en este equipo.</span></div>
       <div class="sidebar-links">
@@ -746,7 +755,7 @@ body.nav-hidden .app { grid-template-columns: minmax(0, 1fr); }
 
     <main class="content">
 
-<nav class="tabs-main" role="tablist" style="position:sticky;top:0;z-index:20;background:var(--bg);padding:10px 0">
+<nav class="tabs-main" role="tablist">
 <button class="tab-main active" data-main="prompts" type="button">1 · Generador de Prompts</button>
 <button class="tab-main" data-main="guion" type="button">2 · Guión metodológico</button>
 <button class="tab-main" data-main="silabo" type="button">3 · Sílabo</button>
@@ -816,7 +825,7 @@ body.nav-hidden .app { grid-template-columns: minmax(0, 1fr); }
         </div>
         <div class="drive-box" style="border:1.5px solid #e8963c;background:#fdf0df">
 <strong style="font-size:1rem">📂 Buscar carta en Drive (carpeta de .md)</strong>
-<p style="color:var(--ink-2);font-size:.9rem;margin:4px 0 10px">Escribe el nombre de la clase o el código. Ej: <b>Lectoescritura</b>, <b>Español</b>. Haz clic en la carta y se carga sola abajo.</p>
+<p style="color:var(--ink-2);font-size:.9rem;margin:4px 0 10px">Escribe el nombre de la clase o el código. Haz clic en la carta y se carga sola abajo.</p>
 <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="driveSearch" placeholder="Ej: Lectoescritura…" style="flex:1;min-width:200px;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)"><button id="btnDriveSearch" type="button" class="btn btn-primary">🔍 Buscar en Drive</button><button id="btnDriveList" type="button" class="btn btn-outline">Ver todas</button></div>
 <div id="driveStatus" style="font-size:.88rem;color:var(--muted);margin-top:8px">✅ Conectado. Escribe y busca.</div><div id="driveResults" class="drive-results"></div></div>
         <div class="field">
@@ -2121,7 +2130,7 @@ function buildPrompt() {
   ].join('\n') : '\nNo generes un sílabo para estudiantes ni secciones adicionales fuera del modelo.';
 
   const reglas = [
-    'Trabaja únicamente con las fuentes de este mensaje. No inventes competencias, indicadores, contenidos, fechas, bibliografía, porcentajes ni nombres.',
+    'Trabaja únicamente con las fuentes de este mensaje. No inventes competencias, indicadores, contenidos, fechas, bibliografía, porcentajes ni nombres. NUNCA hagas preguntas al usuario ni devuelvas solo una revisión de conflictos: aplica la jerarquía de fuentes y entrega el documento completo.',
     pending
       ? 'Si un dato falta o es ambiguo, escribe exactamente [POR COMPLETAR: qué falta] y continúa. No rellenes con suposiciones.'
       : 'Si un dato falta o es ambiguo, escribe «No indicado» y continúa. No rellenes con suposiciones.',
@@ -2130,7 +2139,7 @@ function buildPrompt() {
     'Cada sesión debe desarrollarse individualmente y ser coherente con su fecha, tema, unidad y horas. No repitas una plantilla genérica.',
     `Distingue teoría y práctica (${s.teoria}% / ${100 - s.teoria}%) en cada sesión y describe qué ocurre en Google Meet y qué se trabaja en Moodle.`,
     'Usa tablas Markdown bien formadas y texto plano. No uses HTML, imágenes ni bloques de código para envolver todo el documento.',
-    'Escribe en español académico claro, en tercera persona, sin saludos, sin primera persona y sin comentar tu proceso.',
+    'Escribe en español académico claro, en tercera persona, sin saludos, sin primera persona, sin comentar tu proceso, sin preguntas al final y sin ofrecer Word/PDF.',
     'No incluyas estas instrucciones, las fuentes ni un apéndice con el prompt dentro del entregable.',
     `Extensión: ${promptDetail()}`,
     'Si el texto se vuelve muy largo, prioriza completar todas las sesiones antes que profundizar en una sola.',
@@ -2159,6 +2168,25 @@ Eres diseñador instruccional y docente experto en educación media y superior. 
 
 # MISIÓN
 Elabora un GUION METODOLÓGICO completo para la asignatura ${materia}, usando exclusivamente las fuentes de este mensaje. ${s.opciones.silabo ? 'Al final, agrega un SÍLABO PARA ESTUDIANTES en formato básico.' : 'No generes sílabo para estudiantes.'}
+
+# JERARQUÍA DE FUENTES — OBLIGATORIA CUANDO HAYA CONFLICTOS
+Las fuentes NO valen lo mismo. Cuando dos fuentes digan cosas distintas, aplica este orden y NO te detengas a preguntar:
+1. **# DATOS DEL CURSO + Fuente D (cronograma) + Fuente E (evaluación)** = decisión actual del docente. ESTAS MANDAN.
+2. **Fuente A (carta descriptiva)** = solo para competencias, indicadores de logro, contenidos generales y bibliografía. NUNCA manda sobre fechas, títulos de sesión ni porcentajes.
+3. **Fuente B (modelo)** = solo estructura, títulos y orden de secciones.
+4. **Fuente C / temario del libro** = solo para ubicar unidades del libro.
+Ejemplos concretos de conflicto (resuélvelos así, sin preguntar):
+- Si la carta dice evaluación 40% teoría / 60% práctica pero la Fuente E dice 10% + 15% + 25% + 20% + 30% = 100% → usa la Fuente E en la sección de evaluación. No menciones el 40/60 en evaluación.
+- Si la carta titula una sesión de una forma y el cronograma (Fuente D) la titula de otra → usa el título del cronograma. No señales el conflicto, no escribas [POR COMPLETAR] por eso.
+- Si el cronograma no cubre hasta la fecha de fin del curso → agrega, en orden y en los sábados restantes hasta esa fecha: Examen parcial, y luego Entrega del proyecto / portafolio final. Nunca dejes huecos sin asignar ni preguntes por las fechas: usa los sábados restantes.
+- Si un dato falta de verdad (no está en NINGUNA fuente) → escribe [POR COMPLETAR: qué falta] y sigue con el resto. Un [POR COMPLETAR] jamás es motivo para detenerte.
+
+# ENTREGA OBLIGATORIA — PROHIBIDO PREGUNTAR
+- PROHIBIDO hacer preguntas al usuario, PROHIBIDO devolver solo una revisión, un listado de conflictos o un resumen.
+- PROHIBIDO terminar con preguntas como "¿Quiere que lo entregue en Word/PDF?" o "¿prefiere que definamos…?". Entrega el documento COMPLETO en esta misma respuesta, en Markdown, sin ofrecer formatos.
+- PROHIBIDO decir "antes de dejarlo como versión final, revise…". Si hay un conflicto, aplícalo según la jerarquía de arriba y entrega el documento final.
+- El documento debe empezar directamente con el título y terminar con la última sección. Sin introducción sobre tu proceso, sin comentarios, sin preguntas al final.
+
 
 # CONTEXTO INSTITUCIONAL FIJO
 - **Plataforma de trabajo:** Moodle. Todas las tareas, foros, cuestionarios y entregas se gestionan allí.
@@ -2273,6 +2301,25 @@ Eres docente experto en educación media y superior. Redactas sílabos de estudi
 
 # MISIÓN
 Elabora un SÍLABO PARA ESTUDIANTES (máximo 2 páginas) para la asignatura ${materia}, usando exclusivamente las fuentes de este mensaje. Es un documento independiente: NO desarrolles el guion metodológico.
+
+# JERARQUÍA DE FUENTES — OBLIGATORIA CUANDO HAYA CONFLICTOS
+Las fuentes NO valen lo mismo. Cuando dos fuentes digan cosas distintas, aplica este orden y NO te detengas a preguntar:
+1. **# DATOS DEL CURSO + Fuente D (cronograma) + Fuente E (evaluación)** = decisión actual del docente. ESTAS MANDAN.
+2. **Fuente A (carta descriptiva)** = solo para competencias, indicadores de logro, contenidos generales y bibliografía. NUNCA manda sobre fechas, títulos de sesión ni porcentajes.
+3. **Fuente B (modelo)** = solo estructura, títulos y orden de secciones.
+4. **Fuente C / temario del libro** = solo para ubicar unidades del libro.
+Ejemplos concretos de conflicto (resuélvelos así, sin preguntar):
+- Si la carta dice evaluación 40% teoría / 60% práctica pero la Fuente E dice 10% + 15% + 25% + 20% + 30% = 100% → usa la Fuente E en la sección de evaluación. No menciones el 40/60 en evaluación.
+- Si la carta titula una sesión de una forma y el cronograma (Fuente D) la titula de otra → usa el título del cronograma. No señales el conflicto, no escribas [POR COMPLETAR] por eso.
+- Si el cronograma no cubre hasta la fecha de fin del curso → agrega, en orden y en los sábados restantes hasta esa fecha: Examen parcial, y luego Entrega del proyecto / portafolio final. Nunca dejes huecos sin asignar ni preguntes por las fechas: usa los sábados restantes.
+- Si un dato falta de verdad (no está en NINGUNA fuente) → escribe [POR COMPLETAR: qué falta] y sigue con el resto. Un [POR COMPLETAR] jamás es motivo para detenerte.
+
+# ENTREGA OBLIGATORIA — PROHIBIDO PREGUNTAR
+- PROHIBIDO hacer preguntas al usuario, PROHIBIDO devolver solo una revisión, un listado de conflictos o un resumen.
+- PROHIBIDO terminar con preguntas como "¿Quiere que lo entregue en Word/PDF?" o "¿prefiere que definamos…?". Entrega el documento COMPLETO en esta misma respuesta, en Markdown, sin ofrecer formatos.
+- PROHIBIDO decir "antes de dejarlo como versión final, revise…". Si hay un conflicto, aplícalo según la jerarquía de arriba y entrega el documento final.
+- El documento debe empezar directamente con el título y terminar con la última sección. Sin introducción sobre tu proceso, sin comentarios, sin preguntas al final.
+
 
 # CONTEXTO INSTITUCIONAL FIJO
 - **Plataforma de trabajo:** Moodle. Todas las tareas, foros, cuestionarios y entregas se gestionan allí.
@@ -2835,14 +2882,17 @@ PCFET0NUWVBFIGh0bWw+CjxodG1sIGxhbmc9ImVzIj4KPGhlYWQ+CjxtZXRhIGNoYXJzZXQ9InV0Zi04
 
 <script>
 (function(){
+  var SECS={prompts:['sec-datos','sec-carta','sec-modelo','sec-temario','sec-sesiones','sec-evaluacion','sec-extras','sec-resultado','sec-pdf'],guion:['sec-guion'],silabo:['sec-silabo'],portadas:['sec-portadas']};
   function showMain(k){
-    document.querySelectorAll('.tab-main').forEach(b=>b.classList.toggle('active',b.dataset.main===k));
-    var secs={prompts:['sec-datos','sec-carta','sec-modelo','sec-temario','sec-sesiones','sec-evaluacion','sec-extras','sec-resultado','sec-pdf'],guion:['sec-guion'],silabo:['sec-silabo'],portadas:['sec-portadas']};
-    document.querySelectorAll('section[id]').forEach(s=>{ s.style.display=(k==='prompts')?'':(secs[k].includes(s.id)?'':'none'); });
+    document.querySelectorAll('[data-main]').forEach(b=>b.classList.toggle('active',b.dataset.main===k));
+    document.querySelectorAll('section[id]').forEach(s=>{ s.style.display=(k==='prompts')?'':(SECS[k].includes(s.id)?'':'none'); });
     var q=document.querySelector('.quick'); if(q) q.style.display=(k==='prompts')?'':'none';
+    // Cada herramienta en su pestaña: solo se muestra la activa, no se carga todo junto
     if(k!=='prompts'){ var tg=document.getElementById(k==='portadas'?'sec-portadas':(k==='guion'?'sec-guion':'sec-silabo')); if(tg) tg.scrollIntoView({behavior:'smooth',block:'start'}); }
+    try{localStorage.setItem('mp-tab',k)}catch(e){}
   }
-  document.querySelectorAll('.tab-main').forEach(b=>b.addEventListener('click',()=>showMain(b.dataset.main)));
+  document.querySelectorAll('[data-main]').forEach(b=>b.addEventListener('click',()=>showMain(b.dataset.main)));
+  try{ var t=localStorage.getItem('mp-tab'); if(t&&SECS[t]) showMain(t); }catch(e){}
   ['guionTexto','silaboTexto','cartaTexto'].forEach(function(id){ var el=document.getElementById(id); if(el){ try{ var v=localStorage.getItem('mp-'+id); if(v&&!el.value) el.value=v; }catch(e){} el.addEventListener('input',function(){ try{localStorage.setItem('mp-'+id,el.value)}catch(e){} var c=document.getElementById(id+'Count'); if(c) c.textContent=el.value.length+' caracteres'; }); el.dispatchEvent(new Event('input')); }});
   document.querySelectorAll('[data-copy-doc]').forEach(function(b){ b.addEventListener('click',function(){ var ta=document.getElementById(b.dataset.copyDoc); if(ta) navigator.clipboard.writeText(ta.value).then(function(){ b.textContent='✅ Copiado'; setTimeout(function(){ b.textContent='📋 Copiar'; },2000); }); }); });
   document.querySelectorAll('[data-clear-doc]').forEach(function(b){ b.addEventListener('click',function(){ if(!confirm('¿Borrar este documento?')) return; var ta=document.getElementById(b.dataset.clearDoc); ta.value=''; ta.dispatchEvent(new Event('input')); }); });
