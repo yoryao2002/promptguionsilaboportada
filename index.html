@@ -406,7 +406,7 @@ input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border-radius
 .empty-state .btn { margin-top: 12px; }
 
 /* ── evaluation ────────────────────────────────────────── */
-.eval-head, .eval-row { display: grid; grid-template-columns: minmax(150px, 2fr) 90px minmax(120px, 1.2fr) 34px; gap: 8px; align-items: center; }
+.eval-head, .eval-row { display: grid; grid-template-columns: minmax(150px, 2fr) 76px 76px minmax(120px, 1.2fr) 34px; gap: 8px; align-items: center; }
 .eval-head { padding: 0 8px 6px; font-size: .6rem; font-weight: 750; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
 .eval-row { padding: 7px; margin-bottom: 6px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); }
 .eval-row input { padding: 7px 9px; font-size: .78rem; background: var(--surface); }
@@ -416,6 +416,16 @@ input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border-radius
 .total-pill.ok { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
 .total-pill.bad { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
 .total-note { font-size: .68rem; color: var(--muted); }
+.eval-chips-label { font-size: .68rem; color: var(--muted); margin: 2px 0 6px; }
+.eval-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.eval-chip { padding: 5px 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-size: .68rem; font-weight: 650; cursor: pointer; color: var(--ink-2); }
+.eval-chip:hover { border-color: var(--accent); color: var(--accent); }
+.eval-visitas { margin-top: 12px; border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; background: var(--surface-2); font-size: .75rem; overflow-x: auto; }
+.eval-visitas p { color: var(--muted); margin: 4px 0 8px; }
+.eval-visitas table { width: 100%; border-collapse: collapse; font-size: .75rem; }
+.eval-visitas th, .eval-visitas td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line-2); }
+.eval-visitas th { font-size: .62rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.eval-visitas td:nth-child(n+2) { text-align: center; }
 
 /* ── options ───────────────────────────────────────────── */
 .switches { display: flex; flex-direction: column; gap: 8px; margin-top: 13px; }
@@ -543,8 +553,9 @@ input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border-radius
   .sess-num { grid-column: 1 / -1; }
   .sess-row .row-actions { grid-column: 1 / -1; justify-content: flex-end; }
   .eval-head { display: none; }
-  .eval-row { grid-template-columns: 1fr 80px; }
+  .eval-row { grid-template-columns: 1fr 1fr; }
   .eval-row .eval-name { grid-column: 1 / -1; }
+  .eval-row [data-ekey="momento"] { grid-column: 1 / -1; }
   .eval-row .row-actions { grid-column: 1 / -1; justify-content: flex-end; }
 }
 @media (max-width: 760px) {
@@ -904,14 +915,18 @@ body.nav-hidden .app { grid-template-columns: minmax(0, 1fr); }
           <div><h2>Evaluación y ponderaciones</h2><p>Estos porcentajes se copian al guion y al sílabo del estudiante.</p></div>
           <span class="pill-status" data-pill="evaluacion">Pendiente</span>
         </div>
-        <div class="eval-head" aria-hidden="true"><span>Actividad</span><span>Peso</span><span>Momento</span><span></span></div>
+        <div class="eval-head" aria-hidden="true"><span>Actividad</span><span>Teoría</span><span>Práctica</span><span>Momento</span><span></span></div>
+        <p class="eval-chips-label">Agregar actividad sugerida:</p>
+        <div class="eval-chips" id="evalChips"></div>
         <div id="evalContainer"></div>
         <div class="eval-foot">
           <button type="button" class="btn btn-outline btn-sm" id="btnAgregarEval"><svg class="icon"><use href="#i-plus"/></svg> Agregar criterio</button>
           <button type="button" class="btn btn-ghost btn-sm" id="btnEvalReset"><svg class="icon"><use href="#i-refresh"/></svg> Valores sugeridos</button>
+          <span class="total-pill" id="evalSplit">Teoría: 0% · Práctica: 0%</span>
           <span class="total-pill" id="evalTotal">Total: 0%</span>
           <span class="total-note" id="evalNote"></span>
         </div>
+        <div class="eval-visitas" id="evalVisitas"></div>
       </section>
 
       <section class="card" id="sec-extras">
@@ -1112,11 +1127,23 @@ const DEFAULT_MODELO = [
 ].join('\n');
 
 const DEFAULT_EVAL = [
-  { nombre: 'Evaluación diagnóstica', peso: 10, momento: 'Primera sesión' },
-  { nombre: 'Participación y asistencia', peso: 15, momento: 'Cada sesión' },
-  { nombre: 'Tareas en Moodle', peso: 25, momento: 'Por sesión' },
-  { nombre: 'Examen parcial', peso: 20, momento: 'Mitad del curso' },
-  { nombre: 'Proyecto o portafolio final', peso: 30, momento: 'Al cierre' }
+  { nombre: 'Evaluación diagnóstica', teoria: 10, practica: 0, momento: 'Primera sesión' },
+  { nombre: 'Participación y asistencia', teoria: 0, practica: 15, momento: 'Cada sesión' },
+  { nombre: 'Tareas en Moodle', teoria: 10, practica: 15, momento: 'Por sesión' },
+  { nombre: 'Examen parcial', teoria: 20, practica: 0, momento: 'Mitad del curso' },
+  { nombre: 'Proyecto o portafolio final', teoria: 10, practica: 20, momento: 'Al cierre' }
+];
+
+const EVAL_SUGERENCIAS = [
+  { nombre: 'Evaluación diagnóstica', teoria: 10, practica: 0, momento: 'Primera sesión' },
+  { nombre: 'Prueba formativa', teoria: 10, practica: 0, momento: 'Por sesión' },
+  { nombre: 'Exposición', teoria: 0, practica: 10, momento: 'Por sesión' },
+  { nombre: 'Trabajo en equipo', teoria: 0, practica: 10, momento: 'Por sesión' },
+  { nombre: 'Taller', teoria: 0, practica: 10, momento: 'Por sesión' },
+  { nombre: 'Tareas en Moodle', teoria: 10, practica: 15, momento: 'Por sesión' },
+  { nombre: 'Participación y asistencia', teoria: 0, practica: 15, momento: 'Cada sesión' },
+  { nombre: 'Examen parcial', teoria: 20, practica: 0, momento: 'Mitad del curso' },
+  { nombre: 'Proyecto o portafolio final', teoria: 10, practica: 20, momento: 'Al cierre' }
 ];
 
 const $ = (id) => document.getElementById(id);
@@ -1344,9 +1371,24 @@ function distributeUnits(count, units) {
   }
   return result;
 }
-function evalTotal() {
-  return state.evaluacion.reduce((sum, item) => sum + (Number(item.peso) || 0), 0);
+function normEvalItem(e, splitT) {
+  const it = { nombre: String((e && e.nombre) || ''), momento: String((e && e.momento) || '') };
+  let t = Number(e && e.teoria), p = Number(e && e.practica);
+  if (!isFinite(t) || !isFinite(p)) {
+    const peso = Number((e && e.peso) || 0);
+    const st = clamp((splitT != null ? Number(splitT) : Number(state.teoria) || 0) / 100, 0, 1);
+    t = Math.round(peso * st * 10) / 10;
+    p = Math.round(peso * (1 - st) * 10) / 10;
+  }
+  it.teoria = clamp(t, 0, 100);
+  it.practica = clamp(p, 0, 100);
+  it.peso = Math.round((it.teoria + it.practica) * 10) / 10;
+  return it;
 }
+function evalTeoriaTotal() { return state.evaluacion.reduce((sum, e) => sum + normEvalItem(e).teoria, 0); }
+function evalPracticaTotal() { return state.evaluacion.reduce((sum, e) => sum + normEvalItem(e).practica, 0); }
+function evalTotal() { return evalTeoriaTotal() + evalPracticaTotal(); }
+function fmtPct(n) { const r = Math.round(Number(n || 0) * 10) / 10; return Number.isInteger(r) ? String(r) : r.toFixed(1); }
 
 /* ── progreso ───────────────────────────────────────────── */
 function hasText(key) { return String(state[key] || '').trim().length > 0; }
@@ -1359,7 +1401,7 @@ function computeChecks() {
     modelo: ROMANS.every(n => nums.has(n)),
     temario: state.indice.trim().length > 0,
     sesiones: state.sesiones.length > 0 && state.sesiones.every(s => s.fecha && String(s.tema || '').trim()),
-    evaluacion: state.evaluacion.length > 0 && state.evaluacion.some(e => Number(e.peso) > 0) && Math.round(total) === 100
+    evaluacion: state.evaluacion.length > 0 && state.evaluacion.some(e => normEvalItem(e).peso > 0) && Math.round(total) === 100 && Math.round(evalTeoriaTotal()) === Math.round(Number(state.teoria) || 0) && Math.round(evalPracticaTotal()) === Math.round(100 - (Number(state.teoria) || 0))
   };
 }
 function updateCompletion() {
@@ -1536,7 +1578,8 @@ function renderEval() {
   box.innerHTML = state.evaluacion.map((e, i) => `
     <div class="eval-row" data-ei="${i}">
       <input type="text" class="eval-name" data-ekey="nombre" value="${esc(e.nombre)}" placeholder="Actividad" aria-label="Actividad ${i + 1}">
-      <input type="number" data-ekey="peso" value="${e.peso}" min="0" max="100" step="1" aria-label="Peso de ${esc(e.nombre || 'la actividad')}">
+      <input type="number" data-ekey="teoria" value="${normEvalItem(e).teoria}" min="0" max="100" step="1" aria-label="Teoría de ${esc(e.nombre || 'la actividad')}">
+      <input type="number" data-ekey="practica" value="${normEvalItem(e).practica}" min="0" max="100" step="1" aria-label="Práctica de ${esc(e.nombre || 'la actividad')}">
       <input type="text" data-ekey="momento" value="${esc(e.momento)}" placeholder="Momento o fecha" aria-label="Momento de ${esc(e.nombre || 'la actividad')}">
       <div class="row-actions">
         <button type="button" class="row-btn danger" data-eact="delete" title="Eliminar" aria-label="Eliminar criterio"><svg class="icon"><use href="#i-trash"/></svg></button>
@@ -1545,20 +1588,46 @@ function renderEval() {
   updateEvalTotal();
 }
 function updateEvalTotal() {
-  const total = Math.round(evalTotal());
+  const total = Math.round(evalTotal() * 10) / 10;
+  const sT = Math.round(evalTeoriaTotal() * 10) / 10;
+  const sP = Math.round(evalPracticaTotal() * 10) / 10;
+  const metaT = Number(state.teoria) || 0;
+  const metaP = 100 - metaT;
+  const ok = total === 100 && sT === metaT && sP === metaP;
   const pill = $('evalTotal');
   const note = $('evalNote');
+  const split = $('evalSplit');
+  if (split) {
+    split.textContent = `Teoría: ${fmtPct(sT)}% / ${metaT}% · Práctica: ${fmtPct(sP)}% / ${metaP}%`;
+    split.classList.toggle('ok', sT === metaT && sP === metaP);
+    split.classList.toggle('bad', sT !== metaT || sP !== metaP);
+  }
   if (!pill) return;
-  pill.textContent = `Total: ${total}%`;
-  pill.classList.toggle('ok', total === 100);
-  pill.classList.toggle('bad', total !== 100);
+  pill.textContent = `Total: ${fmtPct(total)}%`;
+  pill.classList.toggle('ok', ok);
+  pill.classList.toggle('bad', !ok);
   if (note) {
     note.textContent = total === 100
       ? 'Cumple el 100%.'
       : total > 100
-        ? `Excede el 100% por ${total - 100} puntos.`
-        : `Faltan ${100 - total} puntos para llegar a 100%.`;
+        ? `Excede el 100% por ${fmtPct(total - 100)} puntos.`
+        : `Faltan ${fmtPct(100 - total)} puntos para llegar a 100%.`;
   }
+  renderEvalVisitas();
+}
+function renderEvalVisitas() {
+  const box = $('evalVisitas');
+  if (!box) return;
+  const n = state.sesiones.length;
+  const metaT = Number(state.teoria) || 0;
+  const metaP = 100 - metaT;
+  if (!n) {
+    box.innerHTML = `<strong>Distribución por visita</strong><p>Agrega sesiones en la sección 5 para ver cuánto vale cada visita en teoría y práctica.</p>`;
+    return;
+  }
+  const t = metaT / n, p = metaP / n, tot = 100 / n;
+  const rows = state.sesiones.map((s, i) => `<tr><td>Visita ${i + 1}${s.fecha ? ' — ' + fmtDate(s.fecha) : ''}</td><td>${fmtPct(t)}%</td><td>${fmtPct(p)}%</td><td><strong>${fmtPct(tot)}%</strong></td></tr>`).join('');
+  box.innerHTML = `<strong>Distribución por visita</strong><p>Se asume en cada visita, salvo que en notas adicionales indiques otra cosa. Cada visita vale <strong>${fmtPct(tot)}%</strong> (${fmtPct(t)}% teoría + ${fmtPct(p)}% práctica).</p><table><thead><tr><th>Visita</th><th>Teoría</th><th>Práctica</th><th>Total</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
 /* ── carga rápida ───────────────────────────────────────── */
@@ -2091,19 +2160,36 @@ function buildPrompt() {
     else distribucionNota = 'Cada sesión corresponde a una unidad del libro.';
   }
 
-  const evalItems = s.evaluacion.filter(e => String(e.nombre || '').trim() || Number(e.peso) > 0);
-  const total = Math.round(evalTotal());
+  const evalMetaT = Number(s.teoria) || 0;
+  const evalMetaP = 100 - evalMetaT;
+  const evalItems = s.evaluacion.map(e => normEvalItem(e, evalMetaT)).filter(e => e.nombre.trim() || e.peso > 0);
+  const sumTeoria = Math.round(evalItems.reduce((a, e) => a + e.teoria, 0) * 10) / 10;
+  const sumPractica = Math.round(evalItems.reduce((a, e) => a + e.practica, 0) * 10) / 10;
+  const total = Math.round((sumTeoria + sumPractica) * 10) / 10;
   const evaluacionTabla = evalItems.length
-    ? mdTable(['Actividad', 'Peso', 'Momento'],
-        evalItems.map(e => [e.nombre || (pending ? '[POR COMPLETAR: actividad]' : 'Actividad'), `${Number(e.peso) || 0}%`, e.momento || (pending ? '[POR COMPLETAR: momento]' : 'No indicado')]))
-      + `\n\n**Total: ${total}%**`
-      + (total !== 100 ? `\n\n[AJUSTAR: los porcentajes deben sumar 100%; actualmente suman ${total}%.]` : '')
+    ? mdTable(['Actividad', 'Teoría', 'Práctica', 'Total', 'Momento'],
+        evalItems.map(e => [e.nombre || (pending ? '[POR COMPLETAR: actividad]' : 'Actividad'), `${fmtPct(e.teoria)}%`, `${fmtPct(e.practica)}%`, `${fmtPct(e.peso)}%`, e.momento || (pending ? '[POR COMPLETAR: momento]' : 'No indicado')]))
+      + `\n\n**Total: Teoría ${fmtPct(sumTeoria)}% · Práctica ${fmtPct(sumPractica)}% · Total ${fmtPct(total)}%**`
+      + (total !== 100 ? `\n\n[AJUSTAR: los porcentajes deben sumar 100%; actualmente suman ${fmtPct(total)}%.]` : '')
+      + (sumTeoria !== evalMetaT ? `
+
+[AJUSTAR: la teoría debe sumar ${evalMetaT}% según el enfoque; actualmente suma ${fmtPct(sumTeoria)}%.]` : '')
+      + (sumPractica !== evalMetaP ? `
+
+[AJUSTAR: la práctica debe sumar ${evalMetaP}% según el enfoque; actualmente suma ${fmtPct(sumPractica)}%.]` : '')
     : (pending ? '[POR COMPLETAR: criterios y porcentajes de evaluación]' : 'No se definieron criterios de evaluación.');
+
+  const distribucionVisita = sesiones.length
+    ? `
+
+**Distribución por visita (se asume en cada visita, salvo que las Instrucciones adicionales del docente indiquen otra cosa; las notas adicionales mandan sobre esta distribución):**
+` + mdTable(['Visita', 'Teoría', 'Práctica', 'Total por visita'], sesiones.map(x => [`Sesión ${x.num} — ${x.fechaTxt}`, `${fmtPct(evalMetaT / sesiones.length)}%`, `${fmtPct(evalMetaP / sesiones.length)}%`, `${fmtPct(100 / sesiones.length)}%`]))
+    : '';
 
   const specs = {
     I: 'Redacta cuatro párrafos: (1) presenta el curso y su relevancia; (2) explica el propósito formativo y las competencias generales; (3) describe la metodología con el enfoque teoría/práctica, Moodle, Google Meet y WhatsApp; (4) plantea las expectativas y la organización del estudiante.',
     II: 'Reproduce íntegramente la carta descriptiva de la Fuente A. No resumas, no omitas, no reordenes y no cambies la redacción. Conserva listas y tablas tal como aparecen.',
-    III: 'Desarrolla cada sesión del cronograma en su propia subsección con el formato «### Sesión N — fecha — tema». Incluye: propósito, contenidos desarrollados, unidad del libro, momentos de inicio, desarrollo y cierre con tiempos, actividad en Moodle, encuentro en Google Meet, evidencia de aprendizaje, instrumento de evaluación, recursos y total de horas.',
+    III: 'Desarrolla cada sesión del cronograma en su propia subsección con el formato «### Sesión N — fecha — tema». Incluye: propósito, contenidos desarrollados, unidad del libro, momentos de inicio, desarrollo y cierre con tiempos, actividad en Moodle, encuentro en Google Meet, evidencia de aprendizaje, instrumento de evaluación, puntaje teórico y práctico de la visita (según la distribución por visita de la Fuente E), recursos y total de horas.',
     IV: 'Crea una matriz por cada sesión con las columnas: indicadores de logro (tomados textualmente de la carta), estrategias, evaluación, instrumentos, tiempo y recursos. Deben aparecer todas las sesiones.',
     V: 'Copia la bibliografía de la carta descriptiva. Si hay que ordenarla, usa APA 7. No agregues fuentes que no estén en la carta.',
     VI: 'Incluye una tabla de registro de seguimiento con aspectos, fortalezas y aspectos por mejorar, referida a Moodle, Google Meet, WhatsApp y al desempeño de los estudiantes.',
@@ -2136,12 +2222,13 @@ function buildPrompt() {
     'Respeta el modelo: mismos títulos, mismo orden y misma numeración. No agregues ni elimines secciones del modelo.',
     'Cada sesión debe desarrollarse individualmente y ser coherente con su fecha, tema, unidad y horas. No repitas una plantilla genérica.',
     `Distingue teoría y práctica (${s.teoria}% / ${100 - s.teoria}%) en cada sesión y describe qué ocurre en Google Meet y qué se trabaja en Moodle.`,
+    'En cada sesión (secciones III y IV) indica el puntaje teórico y práctico de esa visita según la distribución por visita de la Fuente E, salvo que las notas adicionales indiquen otra cosa.',
     'Usa tablas Markdown bien formadas y texto plano. No uses HTML, imágenes ni bloques de código para envolver todo el documento.',
     'Escribe en español académico claro, en tercera persona, sin saludos, sin primera persona, sin comentar tu proceso, sin preguntas al final y sin ofrecer Word/PDF.',
     'No incluyas estas instrucciones, las fuentes ni un apéndice con el prompt dentro del entregable.',
     `Extensión: ${promptDetail()}`,
     'Si el texto se vuelve muy largo, prioriza completar todas las sesiones antes que profundizar en una sola.',
-    `Mantén coherencia numérica: la evaluación debe sumar 100% y las horas por sesión deben coincidir con el cronograma.`
+    `Mantén coherencia numérica: la evaluación debe sumar 100% (teoría ${s.teoria}% / práctica ${100 - s.teoria}%) y las horas por sesión deben coincidir con el cronograma.`
   ];
 
   const checklist = [
@@ -2152,10 +2239,12 @@ function buildPrompt() {
     sesiones.length
       ? `- [ ] Están las ${sesiones.length} sesiones del cronograma con fecha, tema, unidad y horas.`
       : '- [ ] El cronograma quedó marcado como pendiente porque no se proporcionaron sesiones.',
+    '- [ ] No hay ninguna sesión agregada para examen, entrega o cierre: el total de sesiones es exactamente el de la Fuente D.',
     total === 100
       ? '- [ ] La evaluación suma 100% y coincide con la Fuente E.'
       : `- [ ] La evaluación suma ${total}% y está señalada para corrección.`,
     '- [ ] Cada sesión integra Moodle, Google Meet y WhatsApp de forma pertinente.',
+    '- [ ] Cada sesión indica su puntaje teórico y práctico según la distribución por visita de la Fuente E.',
     pending
       ? '- [ ] Los datos faltantes están marcados como [POR COMPLETAR] y no se inventó información.'
       : '- [ ] No se inventó información y los vacíos dicen «No indicado».',
@@ -2193,12 +2282,16 @@ Ejemplos concretos de conflicto (resuélvelos así, sin preguntar):
 - PROHIBIDO agregar Sesión ${s.sesiones.length + 1}, "Sesión adicional", "Sesión de repaso" o cualquier fila extra numerada. Si lo haces, el documento está mal.
 - Total de horas: EXACTAMENTE ${s.sesiones.reduce((a, x) => a + (Number(x.horas) || Number(s.horasBase) || 3), 0)} h. PROHIBIDO cambiar el total.
 - Examen parcial y Entrega del proyecto / portafolio final NO son sesiones: van en la sección de Evaluación, SIN número de sesión, SIN contar en el total de sesiones ni en el total de horas.
+- Cada fecha de la Fuente D es UNA visita (sesión sincrónica). El tiempo entre visitas y el tiempo desde la última visita hasta la fecha de fin del curso es trabajo en línea individual (lecturas, tareas y portafolio en Moodle), NUNCA una sesión nueva.
+- Aunque queden sábados libres entre la última visita y la fecha de fin, PROHIBIDO convertirlos en sesiones. La fecha de fin es solo el cierre administrativo, sin visita ni sesión.
 - En la columna Unidad del libro escribe el TÍTULO de la unidad de esa sesión. Nunca escribas un conteo como "4 unidades" en esa columna.
 # CANDADO DE SESIONES — NÚMERO EXACTO E INNEGOCIABLE (calculado de los datos que el docente metió)
 - Sesiones totales: EXACTAMENTE ${sesiones.length}. El cronograma y la matriz por sesión deben tener EXACTAMENTE ${sesiones.length} filas numeradas del 1 al ${sesiones.length}.
 - PROHIBIDO agregar Sesión ${sesiones.length + 1}, "Sesión adicional", "Sesión de repaso", "Sesión de examen" o cualquier fila extra numerada. Si lo haces, el documento está mal.
 - Horas por sesión: ${sesiones.length ? sesiones[0].horas : 3} h. Total: EXACTAMENTE ${sesiones.reduce((a, x) => a + (Number(x.horas) || 0), 0)} h. PROHIBIDO cambiar el total.
 - Examen parcial y Entrega del proyecto / portafolio final NO son sesiones: van en la sección de Evaluación / Cierre, SIN número de sesión, SIN contar en el total de sesiones ni en el total de horas.
+- Cada fecha de la Fuente D es UNA visita (sesión sincrónica). El tiempo entre visitas y el tiempo desde la última visita hasta la fecha de fin del curso es trabajo en línea individual (lecturas, tareas y portafolio en Moodle), NUNCA una sesión nueva.
+- Aunque queden sábados libres entre la última visita y la fecha de fin, PROHIBIDO convertirlos en sesiones. La fecha de fin es solo el cierre administrativo, sin visita ni sesión.
 - En la columna Unidad del libro escribe el TÍTULO de la unidad de esa sesión (ej. UNIDAD 1 | …). Nunca escribas un conteo como "4 unidades" en esa columna.
 - **Plataforma de trabajo:** Moodle. Todas las tareas, foros, cuestionarios y entregas se gestionan allí.
 - **Sesiones sincrónicas:** Google Meet.
@@ -2241,7 +2334,7 @@ ${cronogramaTabla}
 ${distribucionNota ? `\n${distribucionNota}` : ''}
 
 ## Fuente E — Evaluación
-${evaluacionTabla}
+${evaluacionTabla}${distribucionVisita}
 
 # REGLAS OBLIGATORIAS
 ${reglas.map((r, i) => `${i + 1}. ${r}`).join('\n')}
@@ -2298,14 +2391,30 @@ function buildSilaboPrompt() {
   const cronogramaTabla = sesionesCorto.length
     ? mdTable(['Sesión', 'Fecha', 'Tema', 'Unidad del libro'], sesionesCorto)
     : (pending ? 'No se proporcionaron sesiones. Escribe el cronograma como [POR COMPLETAR].' : 'No se definieron sesiones.');
-  const evalItems = s.evaluacion.filter(e => String(e.nombre || '').trim() || Number(e.peso) > 0);
-  const total = Math.round(evalTotal());
+  const evalMetaT = Number(s.teoria) || 0;
+  const evalMetaP = 100 - evalMetaT;
+  const evalItems = s.evaluacion.map(e => normEvalItem(e, evalMetaT)).filter(e => e.nombre.trim() || e.peso > 0);
+  const sumTeoria = Math.round(evalItems.reduce((a, e) => a + e.teoria, 0) * 10) / 10;
+  const sumPractica = Math.round(evalItems.reduce((a, e) => a + e.practica, 0) * 10) / 10;
+  const total = Math.round((sumTeoria + sumPractica) * 10) / 10;
   const evaluacionTabla = evalItems.length
-    ? mdTable(['Actividad', 'Peso', 'Momento'],
-        evalItems.map(e => [e.nombre || (pending ? '[POR COMPLETAR: actividad]' : 'Actividad'), `${Number(e.peso) || 0}%`, e.momento || (pending ? '[POR COMPLETAR: momento]' : 'No indicado')]))
-      + `\n\n**Total: ${total}%**`
-      + (total !== 100 ? `\n\n[AJUSTAR: los porcentajes deben sumar 100%; actualmente suman ${total}%.]` : '')
+    ? mdTable(['Actividad', 'Teoría', 'Práctica', 'Total', 'Momento'],
+        evalItems.map(e => [e.nombre || (pending ? '[POR COMPLETAR: actividad]' : 'Actividad'), `${fmtPct(e.teoria)}%`, `${fmtPct(e.practica)}%`, `${fmtPct(e.peso)}%`, e.momento || (pending ? '[POR COMPLETAR: momento]' : 'No indicado')]))
+      + `\n\n**Total: Teoría ${fmtPct(sumTeoria)}% · Práctica ${fmtPct(sumPractica)}% · Total ${fmtPct(total)}%**`
+      + (total !== 100 ? `\n\n[AJUSTAR: los porcentajes deben sumar 100%; actualmente suman ${fmtPct(total)}%.]` : '')
+      + (sumTeoria !== evalMetaT ? `
+
+[AJUSTAR: la teoría debe sumar ${evalMetaT}% según el enfoque; actualmente suma ${fmtPct(sumTeoria)}%.]` : '')
+      + (sumPractica !== evalMetaP ? `
+
+[AJUSTAR: la práctica debe sumar ${evalMetaP}% según el enfoque; actualmente suma ${fmtPct(sumPractica)}%.]` : '')
     : (pending ? '[POR COMPLETAR: criterios y porcentajes de evaluación]' : 'No se definieron criterios de evaluación.');
+  const distribucionVisita = s.sesiones.length
+    ? `
+
+**Distribución por visita (se asume en cada visita, salvo que las Instrucciones adicionales del docente indiquen otra cosa; las notas adicionales mandan sobre esta distribución):**
+` + mdTable(['Visita', 'Teoría', 'Práctica', 'Total por visita'], s.sesiones.map((x, i) => [`Sesión ${i + 1} — ${x.fecha ? fmtDate(x.fecha) : 'Sin fecha'}`, `${fmtPct(evalMetaT / s.sesiones.length)}%`, `${fmtPct(evalMetaP / s.sesiones.length)}%`, `${fmtPct(100 / s.sesiones.length)}%`]))
+    : '';
   const cartaNecesaria = !s.opciones.normas && s.carta.trim();
   return `# ROL
 Eres docente experto en educación media y superior. Redactas sílabos de estudiante: documentos breves, claros y fieles a los datos entregados.
@@ -2356,7 +2465,7 @@ ${mdTable(['Campo', 'Valor'], [
 ${cronogramaTabla}
 
 ## Fuente E — Evaluación
-${evaluacionTabla}
+${evaluacionTabla}${distribucionVisita}
 ${cartaNecesaria ? `
 ## Fuente A — Carta descriptiva (para extraer las normas de trabajo)
 ===== INICIO CARTA DESCRIPTIVA =====
@@ -2373,7 +2482,7 @@ Asignatura, docente, período, sección, horario, modalidad y canales, tomados l
 Inicio, cierre y frecuencia de las sesiones.
 
 ## 3. Evaluación
-Tabla con los porcentajes exactos de la Fuente E; debe sumar 100%.
+Tabla con los porcentajes exactos de la Fuente E (teoría, práctica y total por visita); debe sumar 100% y respetar el reparto teoría/práctica.
 
 ## 4. Normas de trabajo
 ${s.opciones.normas ? 'Puntualidad, participación, cámara encendida en Google Meet, entregas en Moodle y respeto en WhatsApp.' : 'Extrae y resume solo las normas que aparezcan en la carta descriptiva (Fuente A). No inventes normas.'}
@@ -2390,14 +2499,17 @@ Moodle para entregas, Google Meet para encuentros sincrónicos, WhatsApp y grupo
 3. Usa tablas Markdown bien formadas y texto plano. No uses HTML ni bloques de código.
 4. Español académico claro, en tercera persona, sin saludos ni comentarios sobre tu proceso.
 5. Breve y literal: este sílabo es para estudiantes; no desarrolles sesiones ni agregues secciones extra.
-6. Estructura de la tabla de datos del espacio formativo: SOLO UNA fila lleva 3 celdas (Total de unidades valorativas | Horas Semanales | Número de semanas); todas las demás filas van en una sola celda a todo el ancho, sin celdas vacías. PROHIBIDO convertir toda la tabla en 3 columnas.
-7. No incluyas estas instrucciones ni el prompt dentro del entregable.
+6. En la parte de evaluación, incluye la distribución por visita de la Fuente E (cuánto vale cada visita en teoría y práctica).
+7. Estructura de la tabla de datos del espacio formativo: SOLO UNA fila lleva 3 celdas (Total de unidades valorativas | Horas Semanales | Número de semanas); todas las demás filas van en una sola celda a todo el ancho, sin celdas vacías. PROHIBIDO convertir toda la tabla en 3 columnas.
+8. No incluyas estas instrucciones ni el prompt dentro del entregable.
 
 # CONTROL DE CALIDAD (revisa antes de responder)
 - [ ] El documento empieza con «# SÍLABO PARA ESTUDIANTES — ${materia}».
 - [ ] Las seis partes están presentes, en orden.
-- [ ] La evaluación coincide con la Fuente E y suma 100%.
+- [ ] La evaluación coincide con la Fuente E: teoría y práctica suman 100%.
 - [ ] El cronograma coincide con la Fuente D (sesiones, fechas, temas, unidades).
+- [ ] La distribución por visita está indicada (cuánto vale cada visita en teoría y práctica).
+- [ ] El cronograma resumido tiene las mismas sesiones de la Fuente D, sin sesiones agregadas para examen, entrega o cierre.
 - [ ] La tabla de datos tiene UNA sola fila de 3 celdas y ninguna columna vacía.
 - [ ] No se inventó información.
 
@@ -2419,7 +2531,12 @@ function getAvisos() {
   if (!checks.temario) list.push('El temario analítico está vacío.');
   if (!state.sesiones.length) list.push('No hay sesiones: el cronograma quedará marcado como pendiente.');
   else if (!checks.sesiones) list.push('Hay sesiones sin fecha o sin tema.');
-  if (!checks.evaluacion) list.push(`La evaluación no suma 100% (actualmente suma ${Math.round(evalTotal())}%).`);
+  if (!checks.evaluacion) {
+    const total = Math.round(evalTotal() * 10) / 10;
+    const metaT = Number(state.teoria) || 0;
+    if (total !== 100) list.push(`La evaluación no suma 100% (actualmente suma ${fmtPct(total)}%).`);
+    else list.push(`El reparto teoría/práctica de los criterios (${fmtPct(evalTeoriaTotal())}% / ${fmtPct(evalPracticaTotal())}%) no coincide con tu enfoque (${metaT}% / ${100 - metaT}%).`);
+  }
   if (!state.whatsapp.trim()) list.push('No indicaste el WhatsApp del docente.');
   return list;
 }
@@ -2653,7 +2770,7 @@ function bindEvents() {
       const i = Number(row.dataset.ei);
       const key = e.target.dataset.ekey;
       if (!key || !state.evaluacion[i]) return;
-      state.evaluacion[i][key] = key === 'peso'
+      state.evaluacion[i][key] = ['teoria', 'practica', 'peso'].includes(key)
         ? clamp(Number(e.target.value) || 0, 0, 100)
         : e.target.value;
       updateEvalTotal();
@@ -2674,6 +2791,26 @@ function bindEvents() {
     });
   }
 
+  function renderEvalChips() {
+    const box = $('evalChips');
+    if (!box) return;
+    box.innerHTML = EVAL_SUGERENCIAS.map((s, i) => `<button type="button" class="eval-chip" data-add-eval="${i}">+ ${esc(s.nombre)}</button>`).join('');
+  }
+  renderEvalChips();
+  const chipsBox = $('evalChips');
+  if (chipsBox) chipsBox.addEventListener('click', e => {
+    const btn = e.target.closest('[data-add-eval]');
+    if (!btn) return;
+    const sug = EVAL_SUGERENCIAS[Number(btn.dataset.addEval)];
+    if (!sug) return;
+    state.evaluacion.push({ ...sug });
+    renderEval();
+    updateCompletion();
+    markStale();
+    saveDraft();
+    toast(`Agregada: ${sug.nombre}.`, 'ok');
+  });
+
   const byId = (id, fn) => { const el = $(id); if (el) el.addEventListener('click', fn); };
   byId('btnNuevo', nuevoProyecto);
   byId('btnEjemplo', cargarEjemplo);
@@ -2689,7 +2826,7 @@ function bindEvents() {
   byId('btnDistribuirUnidades', distribuirUnidades);
   byId('btnLimpiarSesiones', limpiarSesiones);
   byId('btnAgregarEval', () => {
-    state.evaluacion.push({ nombre: '', peso: 0, momento: '' });
+    state.evaluacion.push({ nombre: '', teoria: 0, practica: 0, momento: '' });
     renderEval();
     updateCompletion();
     markStale();
@@ -2702,7 +2839,7 @@ function bindEvents() {
     }
   });
   byId('btnEvalReset', () => {
-    if (!confirm('¿Restaurar los cinco criterios sugeridos con sus porcentajes?')) return;
+    if (!confirm('¿Restaurar los cinco criterios sugeridos con su reparto teoría/práctica?')) return;
     state.evaluacion = DEFAULT_EVAL.map(e => ({ ...e }));
     renderEval();
     updateCompletion();
