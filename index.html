@@ -2178,7 +2178,7 @@ Las fuentes NO valen lo mismo. Cuando dos fuentes digan cosas distintas, aplica 
 Ejemplos concretos de conflicto (resuélvelos así, sin preguntar):
 - Si la carta dice evaluación 40% teoría / 60% práctica pero la Fuente E dice 10% + 15% + 25% + 20% + 30% = 100% → usa la Fuente E en la sección de evaluación. No menciones el 40/60 en evaluación.
 - Si la carta titula una sesión de una forma y el cronograma (Fuente D) la titula de otra → usa el título del cronograma. No señales el conflicto, no escribas [POR COMPLETAR] por eso.
-- Si el cronograma no cubre hasta la fecha de fin → NO agregues sesiones. El Examen parcial y la Entrega del proyecto / portafolio final NO son sesiones: van en la sección de Evaluación / Cierre, SIN número de sesión, SIN sumarse al total de sesiones ni al total de horas. El cronograma tiene exactamente N filas (ver CANDADO DE SESIONES).
+- Si el cronograma no cubre hasta la fecha de fin del curso → agrega, en orden y en los sábados restantes hasta esa fecha: Examen parcial, y luego Entrega del proyecto / portafolio final. Nunca dejes huecos sin asignar ni preguntes por las fechas: usa los sábados restantes.
 - Si un dato falta de verdad (no está en NINGUNA fuente) → escribe [POR COMPLETAR: qué falta] y sigue con el resto. Un [POR COMPLETAR] jamás es motivo para detenerte.
 
 # ENTREGA OBLIGATORIA — PROHIBIDO PREGUNTAR
@@ -2189,18 +2189,6 @@ Ejemplos concretos de conflicto (resuélvelos así, sin preguntar):
 
 
 # CONTEXTO INSTITUCIONAL FIJO
-# CANDADO DE SESIONES — NÚMERO EXACTO E INNEGOCIABLE (calculado de los datos que el docente metió)
-- Sesiones totales: EXACTAMENTE ${s.sesiones.length}. El cronograma resumido debe tener EXACTAMENTE ${s.sesiones.length} filas numeradas del 1 al ${s.sesiones.length}.
-- PROHIBIDO agregar Sesión ${s.sesiones.length + 1}, "Sesión adicional", "Sesión de repaso" o cualquier fila extra numerada. Si lo haces, el documento está mal.
-- Total de horas: EXACTAMENTE ${s.sesiones.reduce((a, x) => a + (Number(x.horas) || Number(s.horasBase) || 3), 0)} h. PROHIBIDO cambiar el total.
-- Examen parcial y Entrega del proyecto / portafolio final NO son sesiones: van en la sección de Evaluación, SIN número de sesión, SIN contar en el total de sesiones ni en el total de horas.
-- En la columna Unidad del libro escribe el TÍTULO de la unidad de esa sesión. Nunca escribas un conteo como "4 unidades" en esa columna.
-# CANDADO DE SESIONES — NÚMERO EXACTO E INNEGOCIABLE (calculado de los datos que el docente metió)
-- Sesiones totales: EXACTAMENTE ${sesiones.length}. El cronograma y la matriz por sesión deben tener EXACTAMENTE ${sesiones.length} filas numeradas del 1 al ${sesiones.length}.
-- PROHIBIDO agregar Sesión ${sesiones.length + 1}, "Sesión adicional", "Sesión de repaso", "Sesión de examen" o cualquier fila extra numerada. Si lo haces, el documento está mal.
-- Horas por sesión: ${sesiones.length ? sesiones[0].horas : 3} h. Total: EXACTAMENTE ${sesiones.reduce((a, x) => a + (Number(x.horas) || 0), 0)} h. PROHIBIDO cambiar el total.
-- Examen parcial y Entrega del proyecto / portafolio final NO son sesiones: van en la sección de Evaluación / Cierre, SIN número de sesión, SIN contar en el total de sesiones ni en el total de horas.
-- En la columna Unidad del libro escribe el TÍTULO de la unidad de esa sesión (ej. UNIDAD 1 | …). Nunca escribas un conteo como "4 unidades" en esa columna.
 - **Plataforma de trabajo:** Moodle. Todas las tareas, foros, cuestionarios y entregas se gestionan allí.
 - **Sesiones sincrónicas:** Google Meet.
 - **Comunicación:** WhatsApp del docente (${whatsapp}) y grupo oficial del curso.
@@ -2323,7 +2311,7 @@ Las fuentes NO valen lo mismo. Cuando dos fuentes digan cosas distintas, aplica 
 Ejemplos concretos de conflicto (resuélvelos así, sin preguntar):
 - Si la carta dice evaluación 40% teoría / 60% práctica pero la Fuente E dice 10% + 15% + 25% + 20% + 30% = 100% → usa la Fuente E en la sección de evaluación. No menciones el 40/60 en evaluación.
 - Si la carta titula una sesión de una forma y el cronograma (Fuente D) la titula de otra → usa el título del cronograma. No señales el conflicto, no escribas [POR COMPLETAR] por eso.
-- Si el cronograma no cubre hasta la fecha de fin → NO agregues sesiones. El Examen parcial y la Entrega del proyecto / portafolio final NO son sesiones: van en la sección de Evaluación / Cierre, SIN número de sesión, SIN sumarse al total de sesiones ni al total de horas. El cronograma tiene exactamente N filas (ver CANDADO DE SESIONES).
+- Si el cronograma no cubre hasta la fecha de fin del curso → agrega, en orden y en los sábados restantes hasta esa fecha: Examen parcial, y luego Entrega del proyecto / portafolio final. Nunca dejes huecos sin asignar ni preguntes por las fechas: usa los sábados restantes.
 - Si un dato falta de verdad (no está en NINGUNA fuente) → escribe [POR COMPLETAR: qué falta] y sigue con el resto. Un [POR COMPLETAR] jamás es motivo para detenerte.
 
 # ENTREGA OBLIGATORIA — PROHIBIDO PREGUNTAR
